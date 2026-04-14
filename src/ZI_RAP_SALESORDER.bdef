@@ -1,0 +1,58 @@
+managed implementation in class ZBP_I_RAP_SALESORDER unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZI_RAP_SALESORDER alias SalesOrder
+persistent table zsap_salesorder
+draft table zsap_salesorder_d
+lock master total etag LastChangedAt
+authorization master ( global )
+etag master LastChangedAt
+{
+  // Standard CRUD operations
+  create;
+  update;
+  delete;
+
+  // Draft-specific actions
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Edit;
+  draft action Resume;
+  draft determine action Prepare;
+
+  // Field control
+  field ( readonly : update ) SalesOrderID;
+  field ( readonly )          CreatedAt, CreatedBy, LastChangedAt;
+
+  // ---------------------------------------------------------------------------
+  // Mandatory field validation
+  // Triggered on save; %element-<Field> = mk-on in reported produces a
+  // "type: Navigation" message item so the user can click the message and
+  // jump directly to the offending field in the form.
+  // ---------------------------------------------------------------------------
+  validation validateMandatoryFields on save { create; update; }
+
+  // Business-logic validations
+  validation validateDates           on save { create; update; }
+
+  // Determination: set initial status on create
+  determination setInitialStatus     on modify { create; }
+
+  mapping for zsap_salesorder corresponding
+  {
+    SalesOrderID  = sales_order_id;
+    CustomerID    = customer_id;
+    CompanyCode   = company_code;
+    SalesOrg      = sales_org;
+    OrderDate     = order_date;
+    DeliveryDate  = delivery_date;
+    NetAmount     = net_amount;
+    Currency      = currency;
+    OverallStatus = overall_status;
+    Description   = description;
+    LastChangedAt = last_changed_at;
+    CreatedAt     = created_at;
+    CreatedBy     = created_by;
+  }
+}
